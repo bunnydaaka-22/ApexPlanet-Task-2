@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ApexPlanet Task 2</title>
+  <style>
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fb;
+      color: #333;
+      padding: 20px;
+      height: 80px;
+      margin-top: -6px;
+    }
+    header {
+      text-align: center;
+      padding: 10px;
+      margin-bottom: 20px;
+      color: white;
+      background-color: #0077cc;
+      height: 80px;
+      margin-top: -6px;
+    }
+    header h1 {
+      font-size: 2rem;
+      color: white;
+      background-color: #0077cc;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .form-group {
+      margin-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input, textarea {
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      background: #0077cc;
+      color: white;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    #formMsg {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+
+    .todo-section {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .todo-input {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    #todoInput {
+      flex: 1;
+      padding: 8px;
+    }
+    #todoList {
+      list-style: none;
+    }
+    #todoList li {
+      background: #eef5ff;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    #todoList li button {
+      background: red;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    #todoList li.done {
+      text-decoration: line-through;
+      color: gray;
+    }
+    @media (max-width: 768px) {
+      .container {
+        display: flex;
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>ApexPlanet Task 2</h1>
+    <p>Contact Form & To-Do List</p>
+  </header>
+
+  <main class="container">
+    <section class="form-section">
+      <h2>Contact Us</h2>
+      <form id="contactForm">
+        <div class="form-group">
+          <label>Name:</label>
+          <input type="text" id="name" required>
+        </div>
+        <div class="form-group">
+          <label>Email:</label>
+          <input type="email" id="email" required>
+        </div>
+        <div class="form-group">
+          <label>Message:</label>
+          <textarea id="message" rows="4" required></textarea>
+        </div>
+        <button type="submit">Submit</button>
+        <p id="formMsg"></p>
+      </form>
+    </section>
+
+  
+    <section class="todo-section">
+      <h2>To-Do List</h2>
+      <div class="todo-input">
+        <input type="text" id="todoInput" placeholder="Enter new task">
+        <button id="addTaskBtn">Add Task</button>
+      </div>
+      <ul id="todoList"></ul>
+    </section>
+  </main>
+
+  <script>
+    
+    document.getElementById("contactForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+
+      let name = document.getElementById("name").value.trim();
+      let email = document.getElementById("email").value.trim();
+      let message = document.getElementById("message").value.trim();
+      let formMsg = document.getElementById("formMsg");
+
+      if (name === "" || email === "" || message === "") {
+        formMsg.textContent = "⚠ All fields are required!";
+        formMsg.style.color = "red";
+        return;
+      }
+
+      let emailPattern = /^[^ ]+@[^ ]+\.[a-z]{2,3}$/;
+      if (!email.match(emailPattern)) {
+        formMsg.textContent = "⚠ Invalid email format!";
+        formMsg.style.color = "red";
+        return;
+      }
+
+      formMsg.textContent = "✅ Form submitted successfully!";
+      formMsg.style.color = "green";
+      this.reset();
+    });
+
+    
+    const todoInput = document.getElementById("todoInput");
+    const addTaskBtn = document.getElementById("addTaskBtn");
+    const todoList = document.getElementById("todoList");
+
+    
+    document.addEventListener("DOMContentLoaded", loadTasks);
+
+    function loadTasks() {
+      let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+      tasks.forEach(task => createTask(task.text, task.done));
+    }
+
+    function createTask(taskText, done = false) {
+      let li = document.createElement("li");
+      li.textContent = taskText;
+      if (done) li.classList.add("done");
+
+      
+      li.addEventListener("click", function() {
+        li.classList.toggle("done");
+        saveTasks();
+      });
+
+      
+      let delBtn = document.createElement("button");
+      delBtn.textContent = "Delete";
+      delBtn.onclick = function(e) {
+        e.stopPropagation(); // prevent toggle
+        li.remove();
+        saveTasks();
+      };
+
+      li.appendChild(delBtn);
+      todoList.appendChild(li);
+    }
+
+    addTaskBtn.addEventListener("click", function() {
+      let taskText = todoInput.value.trim();
+      if (taskText !== "") {
+        createTask(taskText);
+        saveTasks();
+        todoInput.value = "";
+      }
+    });
+
+    function saveTasks() {
+      let tasks = [];
+      document.querySelectorAll("#todoList li").forEach(li => {
+        tasks.push({ text: li.firstChild.textContent, done: li.classList.contains("done") });
+      });
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+  </script>
+</body>
+</html>
